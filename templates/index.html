@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+  <form method="post" action="{{ url_for('add') }}">
+    <label for="title">Add a todo</label>
+    <input type="text" id="title" name="title" placeholder="e.g., Prepare Docker lab" required>
+    <button type="submit">Add</button>
+  </form>
+
+  <h2 style="margin-top:1.5rem">Your items</h2>
+  {% if not items %}
+    <p>No items yet.</p>
+  {% else %}
+    <table role="grid">
+      <thead>
+        <tr><th>Title</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+          <tr>
+            <td>{{ it.title }}</td>
+            <td>{{ '✅ Done' if it.done else '⏳ Pending' }}</td>
+            <td>
+              <form method="post" action="{{ url_for('toggle', id=it.id) }}" style="display:inline">
+                <button type="submit">{{ 'Mark Pending' if it.done else 'Mark Done' }}</button>
+              </form>
+              <form method="post" action="{{ url_for('delete', id=it.id) }}" style="display:inline" onsubmit="return confirm('Delete this item?')">
+                <button type="submit" class="contrast">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+{% endblock %}
